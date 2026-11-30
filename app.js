@@ -538,9 +538,12 @@ function salaryCodexDetail(row) {
   const real = String(row.real_id);
   const contents = BAG_CONTENTS[real];
   const total = bagRateTotal(real);
-  const rare = codexEntries(row).sort((a, b) => parseFloat(a.percent) - parseFloat(b.percent)
-    || Number(b.item.cat_key === "CAT_MOUNT") - Number(a.item.cat_key === "CAT_MOUNT"))
-    .slice(0, 3);
+  const entries = codexEntries(row);
+  const rare = real === IMMORTAL_100_BAG_ID
+    ? ["477", "1231", "51"].map((id) => entries.find((entry) => entry.real_id === id)).filter(Boolean)
+    : entries.sort((a, b) => parseFloat(a.percent) - parseFloat(b.percent)
+      || Number(b.item.cat_key === "CAT_MOUNT") - Number(a.item.cat_key === "CAT_MOUNT"))
+      .slice(0, 3);
   const saved = Boolean(state.saved[saveKey(row)]);
   return `<article class="salaryCodex" aria-labelledby="codexTitle">
     <div class="codexMasthead"><span>3K <b>DATA DB</b></span><span class="codexMastheadLabel">คลังไอเทม</span></div>
