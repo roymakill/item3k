@@ -932,7 +932,7 @@ function escapeHtml(value) {
 async function loadData() {
   const [items, monsters, maps] = await Promise.all([
     fetch("data/items.json?v=20261014-golden-qilin").then((r) => r.json()),
-    fetch("data/monsters.json?v=20261130-shadow-boss-update").then((r) => r.json()),
+    fetch("data/monsters.json?v=20261130-little-beast-names").then((r) => r.json()),
     fetch("data/maps.json").then((r) => r.json()),
   ]);
   const fixedMaps = fixMojibake(maps);
