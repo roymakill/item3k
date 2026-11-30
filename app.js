@@ -294,7 +294,7 @@ function fixMojibake(value) {
 }
 
 function textOf(row) {
-  return `${row.name_th || ""} ${row.name || ""} ${row.real_id || ""} ${row.name_id || ""} ${row.code || ""} ${(row.drops || []).map((d) => d.name || d.item_id || "").join(" ")} ${(row.locations || []).map((l) => l.map).join(" ")} ${(row.monsters || []).join(" ")} ${(row.bosses || []).join(" ")}`.toLowerCase();
+  return `${row.name_th || ""} ${row.name || ""} ${row.real_id || ""} ${row.name_id || ""} ${row.code || ""} ${(row.code_aliases || []).join(" ")} ${(row.drops || []).map((d) => d.name || d.item_id || "").join(" ")} ${(row.locations || []).map((l) => l.map).join(" ")} ${(row.monsters || []).join(" ")} ${(row.bosses || []).join(" ")}`.toLowerCase();
 }
 
 function imageUrl(row, type) {
@@ -937,11 +937,50 @@ async function loadData() {
   state.items = fixMojibake(items);
   state.monsters = fixMojibake(monsters);
   hydrateMonsterLocations(state.monsters, fixedMaps);
+  state.monsters = mergeDuplicateMonsters(state.monsters);
+  reconcileMonsterSavedEntries(state.monsters);
   state.maps = buildMapRows(fixedMaps);
   els.status.textContent = `โหลดแล้ว: Item ${state.items.length.toLocaleString()} / Monster ${state.monsters.length.toLocaleString()} / Map ${state.maps.length.toLocaleString()}`;
   populateFilters();
   setMode(state.mode);
   applyFilters();
+}
+
+function mergeDuplicateMonsters(monsters) {
+  const groups = new Map();
+  const result = [];
+  for (const monster of monsters) {
+    const { code, locations, ...details } = monster;
+    const key = JSON.stringify(details);
+    const existing = groups.get(key);
+    if (!existing) {
+      groups.set(key, monster);
+      result.push(monster);
+      continue;
+    }
+    existing.code_aliases = [...new Set([...(existing.code_aliases || [existing.code]), code])];
+    const seen = new Set();
+    existing.locations = [...(existing.locations || []), ...(locations || [])].filter((loc) => {
+      const locationKey = `${loc.type}:${loc.map}`;
+      if (seen.has(locationKey)) return false;
+      seen.add(locationKey);
+      return true;
+    });
+  }
+  return result;
+}
+
+function reconcileMonsterSavedEntries(monsters) {
+  let changed = false;
+  for (const monster of monsters) {
+    for (const alias of monster.code_aliases || []) {
+      if (alias === monster.code || !state.saved[alias]) continue;
+      state.saved[monster.code] ||= { ...state.saved[alias], name: monster.name_th };
+      delete state.saved[alias];
+      changed = true;
+    }
+  }
+  if (changed) localStorage.setItem("3kdb_saved", JSON.stringify(state.saved));
 }
 
 function hydrateMonsterLocations(monsters, data) {
@@ -1001,9 +1040,10 @@ function buildMapRows(data) {
   const byCode = new Map();
   for (const monster of state.monsters) {
     if (monster.name_th) byName.set(monster.name_th, monster.name_th);
-    if (monster.code) {
-      byCode.set(monster.code, monster.name_th || monster.name || monster.code);
-      byCode.set(String(monster.code).toLowerCase(), monster.name_th || monster.name || monster.code);
+    for (const code of monster.code_aliases || [monster.code]) {
+      if (!code) continue;
+      byCode.set(code, monster.name_th || monster.name || code);
+      byCode.set(String(code).toLowerCase(), monster.name_th || monster.name || code);
     }
   }
   const resolveMonsterName = (key) => byCode.get(key) || byCode.get(String(key).toLowerCase()) || byName.get(key) || key;
