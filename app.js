@@ -793,9 +793,6 @@ function monsterLocations(row) {
     <i data-lucide="${loc.type === "boss" ? "crown" : "map-pin"}"></i>
     <span>${escapeHtml(loc.map)}</span>
     <b>${loc.type === "boss" ? "Boss" : "Mob"}</b>
-    ${Number.isFinite(loc.x) && Number.isFinite(loc.y) ? `<em>X ${loc.x.toLocaleString("en-US")} / Y ${loc.y.toLocaleString("en-US")}</em>` : ""}
-    ${loc.amount ? `<em>x${escapeHtml(String(loc.amount))}</em>` : ""}
-    ${loc.reborn ? `<em><i data-lucide="clock"></i>${escapeHtml(String(loc.reborn))}</em>` : ""}
   </div>`).join("");
 }
 
@@ -990,7 +987,7 @@ function hydrateMonsterLocations(monsters, data) {
     ];
     const seen = new Set();
     monster.locations = locations.filter((loc) => {
-      const key = `${loc.type}:${loc.map}:${loc.x ?? ""}:${loc.y ?? ""}`;
+      const key = `${loc.type}:${loc.map}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
