@@ -1,6 +1,15 @@
 const IMG_ITEM = "items/";
 const IMG_MONSTER = "boss/";
 const PAGE_SIZE = 20;
+const IMMORTAL_100_BAG_ID = "7328";
+const IMMORTAL_100_BAG_CONTENTS = [
+  ["842", "2.00%"], ["631", "2.00%"], ["239", "7.50%"], ["42", "5.50%"],
+  ["1521", "2.00%"], ["1319", "5.00%"], ["1828", "2.00%"], ["461", "5.50%"],
+  ["846", "5.00%"], ["848", "7.50%"], ["1417", "7.50%"], ["1630", "2.00%"],
+  ["1631", "5.00%"], ["1632", "5.00%"], ["1224", "7.50%"], ["1829", "5.00%"],
+  ["1830", "5.50%"], ["51", "2.00%"], ["1231", "2.00%"], ["477", "2.00%"],
+  ["1533", "5.00%"], ["2109", "7.50%"],
+].map(([real_id, percent]) => ({ real_id, percent }));
 const IMMORTAL_90_BAG_ID = "7330";
 const IMMORTAL_90_BAG_CONTENTS = [
   ["845", "4.00%"], ["421", "4.00%"], ["847", "7.00%"], ["1416", "7.00%"],
@@ -130,6 +139,7 @@ const SALARY_BAG_8_CONTENTS = [
   ["3602", "5.00%"],
 ].map(([real_id, percent]) => ({ real_id, percent }));
 const BAG_CONTENTS = {
+  [IMMORTAL_100_BAG_ID]: IMMORTAL_100_BAG_CONTENTS,
   [IMMORTAL_90_BAG_ID]: IMMORTAL_90_BAG_CONTENTS,
   [SPIRIT_SOLDIER_BAG_ID]: SPIRIT_SOLDIER_BAG_CONTENTS,
   [EXOTIC_MOUNT_BAG_ID]: EXOTIC_MOUNT_BAG_CONTENTS,
@@ -174,12 +184,14 @@ const SALARY_BAG_DROP_IDS = {
   [SALARY_BAG_8_ID]: "2023",
 };
 const CODEX_BAG_DROP_IDS = {
+  [IMMORTAL_100_BAG_ID]: "2420",
   [IMMORTAL_90_BAG_ID]: "2422",
   ...SALARY_BAG_DROP_IDS,
   [EXOTIC_MOUNT_BAG_ID]: "2319",
   [SPIRIT_SOLDIER_BAG_ID]: "2452",
 };
 const BAG_REWARD_TYPES = {
+  [IMMORTAL_100_BAG_ID]: { icon: "swords", name: "อาวุธ" },
   [IMMORTAL_90_BAG_ID]: { icon: "swords", name: "อาวุธ" },
   [EXOTIC_MOUNT_BAG_ID]: { icon: "footprints", name: "พาหนะ" },
   [SPIRIT_SOLDIER_BAG_ID]: { icon: "shield", name: "ป้ายทหาร" },
@@ -917,7 +929,7 @@ function escapeHtml(value) {
 async function loadData() {
   const [items, monsters, maps] = await Promise.all([
     fetch("data/items.json?v=20261014-golden-qilin").then((r) => r.json()),
-    fetch("data/monsters.json?v=20261021-drop-update").then((r) => r.json()),
+    fetch("data/monsters.json?v=20261130-shadow-boss-update").then((r) => r.json()),
     fetch("data/maps.json").then((r) => r.json()),
   ]);
   const fixedMaps = fixMojibake(maps);
